@@ -32,6 +32,8 @@ async function shot(ctxOpts, name, fn, theme = 'dark') {
   await page.goto(base);
   await page.waitForTimeout(1200);
   await fn(page);
+  // Drop transient toasts (e.g. "ergo now works offline") so they don't land in the shots.
+  await page.evaluate(() => document.getElementById('toasts')?.replaceChildren());
   await page.screenshot({ path: `${out}/${name}.png` });
   await browser.close();
   console.log('wrote', name);
