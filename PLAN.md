@@ -65,6 +65,11 @@ Inspired by [pomotimer2](https://github.com/parmsam/pomotimer2) (stack, PWA appr
 - [x] UI redesign for clarity: plain-language lane headers with a Change chip, nudge switches card, task-based Settings groups, empty states on Progress, bottom toasts
 - [x] Fix settings hints rendering as boxes (class clash with the info box)
 
+## v0.13.0 ✅
+
+- [x] Posture reset off by default (unresearched interval, most prompts)
+- [x] First-run standing-desk question picks the body rule (20-8-2 or 2 min walk / 20)
+
 ## Next
 
 - [ ] **Work hours schedule:** auto-start and stop on chosen days and times
@@ -73,7 +78,7 @@ Inspired by [pomotimer2](https://github.com/parmsam/pomotimer2) (stack, PWA appr
 - [ ] **Break-length nudge:** suggest a longer eye break when eye-break follow-through is high but symptoms persist (user-reported)
 - [ ] **Optional symptom check-in** (1–5 eye strain / neck / back at end of day) to see whether habits help *you*. Kept local
 - [ ] **Hydration nudge**, if a credible source can justify the framing
-- [ ] **Posture-reset interval:** find a source for a reset cadence, or reconsider the nudge (its 15 min is a default)
+- [ ] **Posture-reset interval:** find a source for a reset cadence, or reconsider the nudge (its 15 min is a default; off by default since v0.13.0)
 - [ ] **Localization** of units (ft/m) based on locale
 - [ ] **Accessibility audit** with screen readers on the overlay and charts
 - [ ] **Evidence review cadence:** re-check sources yearly; track `Last reviewed` dates
@@ -104,6 +109,7 @@ Inspired by [pomotimer2](https://github.com/parmsam/pomotimer2) (stack, PWA appr
 - 2026-10-27 (v0.3.0): Eye movement exercises are offered only as one optional step in eye breaks, labelled Mixed evidence. No dedicated reminder, and no claims about vision correction.
 - 2026-10-27 (v0.2.0): Linux WebKit e2e runs with reduced motion; continuous animations plus slow CI rendering kept elements from settling.
 - 2026-12-12 (v0.12.0): Toasts moved from top to bottom so they never cover the header nav; while a break is on screen they go back to the top, clear of the break actions. Info boxes use `.notice` (`.hint` is the settings field hint, and `.tip` is a coach tone).
+- 2026-12-12 (v0.13.0): Two timers stay the default, but the defaults had added up to about 10 prompts an hour. The posture reset (unresearched 15 min) is now off by default. A first-run question picks the body rule: 20-8-2 needs a sit-stand desk; without one, 2 min walk / 20 (trial evidence) shares the eye timer's 20 min rhythm. Existing users keep their saved settings.
 
 ## Reference notes
 

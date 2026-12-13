@@ -2183,3 +2183,37 @@ kbd {
   flex: none;
   color: var(--eye);
 }
+
+/* ---------- Today: first-run desk question ---------- */
+.notice.ask .notice-icon {
+  color: var(--body);
+}
+.ask-btns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 6px;
+}
+.ask-btns .btn {
+  display: grid;
+  justify-items: start;
+  justify-content: stretch;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+.ask-btns .btn strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.ask-btns .btn span {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+@media (max-width: 420px) {
+  .ask-btns {
+    grid-template-columns: 1fr;
+  }
+}

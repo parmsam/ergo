@@ -8,7 +8,8 @@ describe('storage', () => {
     const s = mergeSettings({ eyeRule: '30-30-30', nudges: { snack: { on: true, everyMin: 90 } } } as never);
     expect(s.eyeRule).toBe('30-30-30');
     expect(s.nudges.snack).toEqual({ on: true, everyMin: 90 });
-    expect(s.nudges.posture.on).toBe(true);
+    expect(s.nudges.posture).toEqual({ on: false, everyMin: 15 });
+    expect(s.deskAsked).toBe(false);
   });
 
   it('survives corrupt JSON', () => {

@@ -277,7 +277,7 @@ test('ring until I respond: the break waits for Start, then counts down', async 
 });
 
 test('Today says when the first reminder comes, then counts down to it', async ({ page }) => {
-  await open(page);
+  await open(page, { settings: { nudges: { posture: { on: true, everyMin: 15 }, snack: { on: false, everyMin: 120 } } } });
   await expect(page.getByText(/First reminder: Posture reset after 15m \(default interval\)\. Then Eye break and Stand up at 20m\./)).toBeVisible();
   await page.getByRole('button', { name: 'Start reminders' }).click();
   await expect(page.getByText(/Next up: Posture reset in 15:00/)).toBeVisible();
@@ -286,7 +286,7 @@ test('Today says when the first reminder comes, then counts down to it', async (
 });
 
 test('Next hour shows every lane on one timeline, with a list version', async ({ page }) => {
-  await open(page);
+  await open(page, { settings: { nudges: { posture: { on: true, everyMin: 15 }, snack: { on: false, everyMin: 120 } } } });
   await expect(page.getByRole('heading', { name: 'Next hour' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Start reminders' }).click();
   await expect(page.getByRole('heading', { name: 'Next hour' })).toBeVisible();
@@ -377,4 +377,27 @@ test('lane cards say what the timer leads to before starting, and link to the sc
   await expect(page.locator('.lane.eye [data-bind="sub"]')).toHaveText('until you look away');
   await page.locator('.lane.eye').getByRole('button', { name: /20-20-20/ }).click();
   await expect(page.getByRole('heading', { name: 'Schedule' })).toBeVisible();
+});
+
+test('first run asks about a standing desk and sets the body rule', async ({ page }) => {
+  await open(page);
+  const ask = page.locator('[data-ask="desk"]');
+  await expect(ask).toContainText('Do you have a standing desk?');
+  // Posture reset is off by default, so the first reminder is the eye break and stand cue together.
+  await expect(page.getByText(/First reminder: Eye break and Stand up after 20m\./)).toBeVisible();
+  await ask.getByRole('button', { name: /^No/ }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(page.locator('.lane.body')).toContainText('Every 20 min of sitting, walk 2 min');
+  await expect(page.getByText(/First reminder: Eye break and Move break after 20m\./)).toBeVisible();
+  await page.reload();
+  await expect(page.locator('[data-ask="desk"]')).toHaveCount(0);
+});
+
+test('the desk question stays away once a body rule is picked in Settings', async ({ page }) => {
+  await open(page, quiet, '#settings');
+  await page.getByLabel('Body rule').selectOption('walk-5-30');
+  await page.getByLabel('Body rule').selectOption('20-8-2');
+  await page.getByRole('link', { name: 'Today' }).click();
+  await expect(page.getByRole('button', { name: 'Start reminders' })).toBeVisible();
+  await expect(page.locator('[data-ask="desk"]')).toHaveCount(0);
 });

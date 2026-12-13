@@ -2,6 +2,13 @@
 
 All notable changes to ergo. Versions follow [semver](https://semver.org); the version in `package.json` is shown in the app header and in Settings → About.
 
+## [0.13.0] - 2026-12-12
+
+### Changed
+- **Fewer interruptions by default.** The posture reset nudge is now off by default. Its 15 min interval was never researched, and it added four prompts an hour on top of the two timers. Turn it on under Extra nudges on Today or in Settings. Existing settings are kept.
+- **First run asks: "Do you have a standing desk?"** Yes keeps 20-8-2 (sit, stand, move). No switches to the 2 min walk every 20 min (trial evidence), since a "stand and keep working" cue doesn't fit a regular desk. The walk rule runs on the same 20 min rhythm as the eye timer, so the breaks arrive together. Picking a body rule in Settings also answers the question.
+- The getting-started text says the second timer is to "get up and move".
+
 ## [0.12.0] - 2026-12-12
 
 ### Changed

@@ -26,7 +26,7 @@ function setup(over: Partial<typeof DEFAULT_SETTINGS> = {}) {
 beforeEach(() => localStorage.clear());
 
 describe('timeline events', () => {
-  const ls = lanesFor(mergeSettings({ ...DEFAULT_SETTINGS }));
+  const ls = lanesFor(mergeSettings({ ...DEFAULT_SETTINGS, nudges: { ...DEFAULT_SETTINGS.nudges, posture: { on: true, everyMin: 15 } } }));
   const anchors = { eye: T0, body: T0, posture: T0 };
   it('lists the next hour in order, clipped to the window', () => {
     const ev = timelineEvents(ls, anchors, T0, 60 * MIN);
@@ -47,12 +47,21 @@ describe('timeline events', () => {
 
 describe('next alerts', () => {
   const defaults = mergeSettings({ ...DEFAULT_SETTINGS });
-  it('defaults: posture first at 15 min, then eye and the stand cue at 20', () => {
+  const withPosture = mergeSettings({ ...DEFAULT_SETTINGS, nudges: { ...DEFAULT_SETTINGS.nudges, posture: { on: true, everyMin: 15 } } });
+  it('defaults: eye and the stand cue together at 20 min; the posture reset is off', () => {
     const a = firstAlerts(lanesFor(defaults));
+    expect(a.map((x) => [x.lane, x.ms / MIN])).toEqual([['eye', 20], ['body', 20]]);
+  });
+  it('with the posture reset on: posture first at 15 min, then eye and the stand cue at 20', () => {
+    const a = firstAlerts(lanesFor(withPosture));
     expect(a.map((x) => [x.lane, x.ms / MIN])).toEqual([['posture', 15], ['eye', 20], ['body', 20]]);
   });
+  it('the no-desk walk rule lines up with the eye timer', () => {
+    const a = firstAlerts(lanesFor(mergeSettings({ ...DEFAULT_SETTINGS, bodyRule: 'walk-2-20' })));
+    expect(a.map((x) => [x.lane, x.ms / MIN])).toEqual([['eye', 20], ['body', 20]]);
+  });
   it('counts down from the anchors and moves on once a cue has fired', () => {
-    const ls = lanesFor(defaults);
+    const ls = lanesFor(withPosture);
     const anchors = { eye: T0, body: T0, posture: T0 };
     expect(nextAlerts(ls, anchors, T0 + 10 * MIN)[0]).toMatchObject({ lane: 'posture', ms: 5 * MIN });
     // At 16 min the posture cue has passed; the cycle is 15m15s, so the next cue is at 30m15s.

@@ -3,7 +3,7 @@ import { firstAlerts, nextAlerts, timelineEvents, type NextAlert, type TimelineE
 import { untilNext } from '../core/engine';
 import { clock, duration, pct, timeOfDay } from '../core/format';
 import { notifySupported, requestNotify } from '../core/notify';
-import { NUDGES, STRENGTH_LABEL, evidenceUrl, ruleFor, trackOn } from '../core/rules';
+import { BODY_RULES, NUDGES, STRENGTH_LABEL, evidenceUrl, ruleFor, trackOn } from '../core/rules';
 import { adherence, dayKey, skipRun, summarize } from '../core/stats';
 import type { LaneId, NudgeId, Phase, TrackId } from '../core/types';
 import type { AppCtx } from './ctx';
@@ -96,6 +96,25 @@ function timeline(phases: Phase[]) {
 const hintBox = (id: 'intro' | 'first', body: string) =>
   `<aside class="notice" data-hint="${id}"><span class="notice-icon">${icons.info}</span><div class="notice-body">${body}</div><button class="notice-x" data-dismiss="${id}" aria-label="Dismiss tip">${icons.x}</button></aside>`;
 
+/** Body rules offered by the first-run desk question. A stand cue only makes sense with a sit-stand desk. */
+export const DESK_RULE = { yes: '20-8-2', no: 'walk-2-20' } as const;
+
+/** First run, body rule still the default: ask once whether there is a standing desk, so the default fits. */
+function deskQuestion() {
+  const name = (id: string) => esc(BODY_RULES.find((r) => r.id === id)!.tagline);
+  return `<aside class="notice ask" data-ask="desk">
+    <span class="notice-icon">${icons.stand}</span>
+    <div class="notice-body">
+      <p><strong>Do you have a standing desk?</strong> This sets your posture &amp; movement timer.</p>
+      <div class="ask-btns">
+        <button class="btn sm" data-desk="yes"><strong>Yes</strong><span>${name(DESK_RULE.yes)}</span></button>
+        <button class="btn sm" data-desk="no"><strong>No</strong><span>${name(DESK_RULE.no)}</span></button>
+      </div>
+      <p class="notice-fine">You can change it any time in Settings.</p>
+    </div>
+  </aside>`;
+}
+
 export function renderToday(app: AppCtx) {
   const { settings, session, log, days, checklist } = app.store.get();
   const running = session.running;
@@ -173,9 +192,10 @@ export function renderToday(app: AppCtx) {
   return `<section class="view today">
     ${
       !running && !settings.introDismissed
-        ? hintBox('intro', `<p>Start when you sit down to work. ergo runs two timers: one to <strong>look away from the screen</strong>, one to <strong>stand and move</strong>.</p><p class="notice-fine">Reminders only fire while ergo is open. Nothing leaves this browser.</p>`)
+        ? hintBox('intro', `<p>Start when you sit down to work. ergo runs two timers: one to <strong>look away from the screen</strong>, one to <strong>get up and move</strong>.</p><p class="notice-fine">Reminders only fire while ergo is open. Nothing leaves this browser.</p>`)
         : ''
     }
+    ${!running && !settings.deskAsked && settings.bodyRule === DESK_RULE.yes ? deskQuestion() : ''}
     <div class="controls">${controls}</div>
     ${
       !running && notifySupported() && Notification.permission === 'default'
@@ -243,6 +263,14 @@ export function renderToday(app: AppCtx) {
 
 export function bindToday(root: HTMLElement, app: AppCtx) {
   root.querySelector('[data-act="start"]')?.addEventListener('click', () => app.actions.start());
+  root.querySelectorAll<HTMLElement>('[data-desk]').forEach((b) =>
+    b.addEventListener('click', () =>
+      app.updateSettings((s) => {
+        s.deskAsked = true;
+        s.bodyRule = DESK_RULE[b.dataset.desk as 'yes' | 'no'];
+      }),
+    ),
+  );
   root.querySelectorAll<HTMLElement>('[data-dismiss]').forEach((b) =>
     b.addEventListener('click', () =>
       app.updateSettings((s) => {

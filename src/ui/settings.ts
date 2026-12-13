@@ -124,7 +124,15 @@ function setPath(obj: Settings, path: string, value: unknown) {
 
 export function bindSettings(root: HTMLElement, app: AppCtx) {
   root.querySelectorAll<HTMLInputElement>('[data-bool]').forEach((i) => i.addEventListener('change', () => app.updateSettings((s) => setPath(s, i.dataset.bool!, i.checked))));
-  root.querySelectorAll<HTMLSelectElement>('[data-sel]').forEach((i) => i.addEventListener('change', () => app.updateSettings((s) => setPath(s, i.dataset.sel!, i.value))));
+  root.querySelectorAll<HTMLSelectElement>('[data-sel]').forEach((i) =>
+    i.addEventListener('change', () =>
+      app.updateSettings((s) => {
+        setPath(s, i.dataset.sel!, i.value);
+        // Picking a body rule answers the first-run desk question on Today.
+        if (i.dataset.sel === 'bodyRule') s.deskAsked = true;
+      }),
+    ),
+  );
   root.querySelectorAll<HTMLInputElement>('[data-num]').forEach((i) =>
     i.addEventListener('change', () => {
       const v = Math.min(Number(i.max), Math.max(Number(i.min), Math.round(Number(i.value) || Number(i.min))));

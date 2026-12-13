@@ -46,15 +46,17 @@ Short, regular breaks help both. ergo runs two independent cycles, one for your 
   | Eyes | **20-20-20** (default) | Every 20 min, look 20 ft away for 20 s | Mixed |
   | Eyes | **30-30-30** | Every 30 min, look 30 ft away for 30 s | Expert guidance |
   | Eyes | **Hourly microbreak** | 5 min screen-off break each hour (NIOSH) | Trial |
-  | Body | **20-8-2** (default) | Sit 20, stand 8, move 2 (Cornell, Hedge) | Expert guidance |
+  | Body | **20-8-2** (default with a standing desk) | Sit 20, stand 8, move 2 (Cornell, Hedge) | Expert guidance |
   | Body | **5 min walk / 30** | Light walk every 30 min (Duran 2023) | Trial |
-  | Body | **2 min walk / 20** | Light walk every 20 min (Dunstan 2012) | Trial |
+  | Body | **2 min walk / 20** (default without one) | Light walk every 20 min (Dunstan 2012) | Trial |
   | Body | **3 min active / 30** | Half-squats, calf raises or a walk every 30 min (Dempsey 2016) | Trial |
   | Both | **Custom** | Your own intervals, including sit/stand/move | – |
 
+  On first run, ergo asks whether you have a standing desk and picks the body rule to match.
+
 - **Guided, animated breaks.** Full-screen (or a gentler corner card) with a countdown and an animation that matches the break: receding rings for far gaze, a slow-blinking eye, breathing for stretches, footsteps for walks. A stepper walks you through 18 desk-friendly exercises.
 - **Standing cues.** On 20-8-2, ergo prompts you to stand and keep working, with an "I'm standing" button to log it.
-- **Nudges.** An optional posture reset, and an optional "exercise snack": one vigorous minute every couple of hours (Stamatakis 2022; observational evidence).
+- **Nudges.** An optional posture reset (off by default; its interval isn't researched), and an optional "exercise snack": one vigorous minute every couple of hours (Stamatakis 2022; observational evidence).
 - **Sitting budget.** Estimated daily sitting against the Canadian guideline of 8 hours or less, on Today and in a 7-day chart.
 - **Coaching.** A daily coach note (including when you near your sitting budget) and gentle escalation: after two skipped breaks in a row, the next one goes full screen with a reason to take it.
 - **Myths, debunked.** Blue-light glasses, "90-90-90" posture, and more, each with a source.

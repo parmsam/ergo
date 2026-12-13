@@ -11,7 +11,8 @@ export const DEFAULT_SETTINGS: Settings = {
     body: { sitMin: 25, standMin: 0, moveMin: 5 },
   },
   nudges: {
-    posture: { on: true, everyMin: 15 },
+    // Off by default: its 15 min interval is not researched, and it was the biggest source of prompts.
+    posture: { on: false, everyMin: 15 },
     snack: { on: false, everyMin: 120 },
   },
   sound: true,
@@ -29,6 +30,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showNextUp: true,
   introDismissed: false,
   firstReminderDismissed: false,
+  deskAsked: false,
   goalPct: 70,
   sitBudgetH: 8,
 };
