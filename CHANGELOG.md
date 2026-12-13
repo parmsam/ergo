@@ -2,6 +2,19 @@
 
 All notable changes to ergo. Versions follow [semver](https://semver.org); the version in `package.json` is shown in the app header and in Settings → About.
 
+## [0.12.0] - 2026-12-12
+
+### Changed
+- **Clearer Today page.** Each timer card shows its schedule in plain words, with a **Change** chip that opens Settings and the evidence badge beside it, so the badge no longer wraps onto its own line on phones. Before you start, the ring says what it counts down to ("until you look away") instead of "cycle 20m".
+- **Extra nudges** (posture reset, exercise snack) are now a card of labelled on/off switches with a short description and a countdown, instead of chips where "off" was easy to miss.
+- Today's tiles say "none due yet" instead of "0 of 0 · –".
+- **Settings regrouped** by task: Schedule, Extra nudges, Sound & notifications, During a break, Goals, App (with a "Your data" group) and About. Each section has a one-line intro. Volume only appears when sound is on, and the iPhone silent-switch option is greyed out where it can't work.
+- Progress shows a short note in empty charts instead of a row of dashes.
+- Toasts appear at the bottom of the screen so they never cover the page links. During a break they move to the top, clear of Done, Snooze and Skip.
+
+### Fixed
+- Every hint in Settings showed up as a boxed panel that looked like a text field. The v0.11.0 info box and the settings hint shared a class name.
+
 ## [0.11.0] - 2026-11-01
 
 ### Changed

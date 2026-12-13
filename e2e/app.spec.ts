@@ -24,8 +24,17 @@ test('stand cue shows a toast on 20-8-2', async ({ page }) => {
   await open(page, quiet);
   await page.getByRole('button', { name: 'Start reminders' }).click();
   await page.clock.fastForward('20:00');
-  await page.keyboard.press('d'); // dismiss the eye break that lands at the same time
+  // Dismiss the eye break that lands at the same time.
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible({ timeout: 4000 });
+  await dialog.getByRole('button', { name: /Done/ }).click();
+  await expect(dialog).toBeHidden({ timeout: 4000 });
   await expect(page.getByText('Time to stand')).toBeVisible({ timeout: 4000 });
+  // Toasts sit at the bottom so they never cover the page links in the header.
+  await expect(page.locator('body')).not.toHaveClass(/in-break/);
+  const toastBox = (await page.locator('.toast[data-id="cue-body"]').boundingBox())!;
+  const navBox = (await page.getByRole('navigation', { name: 'Pages' }).boundingBox())!;
+  expect(toastBox.y).toBeGreaterThan(navBox.y + navBox.height);
   await page.getByRole('button', { name: 'I’m standing' }).click();
   await expect(page.getByText('Time to stand')).toBeHidden();
 });
@@ -344,4 +353,28 @@ test('the getting-started boxes can be closed, stay closed, and come back from S
   await page.getByRole('button', { name: 'Show tips again' }).click();
   await page.getByRole('link', { name: 'Today' }).click();
   await expect(page.locator('[data-hint]')).toHaveCount(2);
+});
+
+test('extra nudges on Today are labelled switches', async ({ page }) => {
+  await open(page, { settings: { nudges: { posture: { on: true, everyMin: 15 }, snack: { on: false, everyMin: 120 } } } });
+  const posture = page.getByRole('switch', { name: 'Posture reset' });
+  await expect(posture).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('switch', { name: 'Exercise snack' })).toHaveAttribute('aria-checked', 'false');
+  await posture.click();
+  await expect(page.getByRole('switch', { name: 'Posture reset' })).toHaveAttribute('aria-checked', 'false');
+});
+
+test('settings hints are plain text, not info boxes (class clash regression)', async ({ page }) => {
+  await open(page, quiet, '#settings');
+  const hint = page.locator('.field .hint').first();
+  await expect(hint).toBeVisible();
+  expect(await hint.evaluate((e) => getComputedStyle(e).borderTopStyle)).toBe('none');
+  expect(await hint.evaluate((e) => getComputedStyle(e).display)).toBe('block');
+});
+
+test('lane cards say what the timer leads to before starting, and link to the schedule', async ({ page }) => {
+  await open(page, quiet);
+  await expect(page.locator('.lane.eye [data-bind="sub"]')).toHaveText('until you look away');
+  await page.locator('.lane.eye').getByRole('button', { name: /20-20-20/ }).click();
+  await expect(page.getByRole('heading', { name: 'Schedule' })).toBeVisible();
 });

@@ -1,6 +1,6 @@
 import { coach } from '../core/coach';
 import { firstAlerts, nextAlerts, timelineEvents, type NextAlert, type TimelineEvent } from '../core/controller';
-import { cycleMs, untilNext } from '../core/engine';
+import { untilNext } from '../core/engine';
 import { clock, duration, pct, timeOfDay } from '../core/format';
 import { notifySupported, requestNotify } from '../core/notify';
 import { NUDGES, STRENGTH_LABEL, evidenceUrl, ruleFor, trackOn } from '../core/rules';
@@ -94,7 +94,7 @@ function timeline(phases: Phase[]) {
 
 /** A closable info box. `id` is the data-hint key that bindToday wires to the dismiss setting. */
 const hintBox = (id: 'intro' | 'first', body: string) =>
-  `<aside class="hint" data-hint="${id}"><span class="hint-icon">${icons.info}</span><div class="hint-body">${body}</div><button class="hint-x" data-dismiss="${id}" aria-label="Dismiss tip">${icons.x}</button></aside>`;
+  `<aside class="notice" data-hint="${id}"><span class="notice-icon">${icons.info}</span><div class="notice-body">${body}</div><button class="notice-x" data-dismiss="${id}" aria-label="Dismiss tip">${icons.x}</button></aside>`;
 
 export function renderToday(app: AppCtx) {
   const { settings, session, log, days, checklist } = app.store.get();
@@ -117,22 +117,25 @@ export function renderToday(app: AppCtx) {
     return `<article class="lane card ${t.id} ${running ? '' : 'idle'}" data-lane="${t.id}">
       <div class="lane-head">
         <div class="lane-icon">${t.icon}</div>
-        <div>
+        <div class="lane-title">
           <h2>${t.title}</h2>
-          <button class="rule-link" data-go="settings" title="Change rule">${esc(rule.name)} · ${esc(rule.tagline)}</button>
+          <p class="lane-rule">${esc(rule.tagline)}</p>
+          <div class="lane-meta">
+            <button class="rule-chip" data-go="settings" title="Change this schedule in Settings">${esc(rule.name)}<span aria-hidden="true">·</span><span class="rule-chip-act">Change</span></button>
+            <a class="badge ${rule.strength}" href="${evidenceUrl(rule.evidence)}" target="_blank" rel="noopener" title="How strong is the evidence for this schedule? Opens the sources and caveats.">${STRENGTH_LABEL[rule.strength]}</a>
+          </div>
         </div>
-        <a class="badge ${rule.strength}" href="${evidenceUrl(rule.evidence)}" target="_blank" rel="noopener" title="How strong is the evidence for this schedule? Tap to read the sources and caveats.">${STRENGTH_LABEL[rule.strength]}</a>
       </div>
       <div class="ring-wrap">
         ${ring(0)}
         <div class="ring-center">
           <div class="time" data-bind="time">${clock(rule.phases[0].sec * 1000)}</div>
-          <div class="sub" data-bind="sub">${running ? '' : `cycle ${duration(cycleMs(rule.phases) / 1000)}`}</div>
+          <div class="sub" data-bind="sub">${running ? '' : untilLabel(rule.phases[1] ?? rule.phases[0])}</div>
         </div>
       </div>
       ${timeline(rule.phases)}
       <div class="lane-actions">
-        <button class="btn sm ghost" data-act="break-now" data-lane="${t.id}" ${running && !paused ? '' : 'disabled title="Start reminders to use this"'}>${icons.bolt}Break now</button>
+        <button class="btn sm ghost" data-act="break-now" data-lane="${t.id}" ${running && !paused ? `title="Take this break now (${t.id === 'eye' ? 'E' : 'B'})"` : 'disabled title="Start reminders to use this"'}>${icons.bolt}Break now</button>
       </div>
     </article>`;
   }).join('');
@@ -150,11 +153,12 @@ export function renderToday(app: AppCtx) {
   const nudges = (Object.keys(NUDGES) as NudgeId[])
     .map((id) => {
       const n = settings.nudges[id];
-      return `<button class="chip nudge ${n.on ? '' : 'off'}" data-nudge="${id}" aria-pressed="${n.on}" title="${esc(NUDGES[id].prompt)}. Tap to turn ${n.on ? 'off' : 'on'}.">
-        ${id === 'snack' ? icons.bolt : icons.posture}
-        <span>${NUDGES[id].name} every ${n.everyMin}m</span>
-        <strong data-bind="nudge-${id}">${n.on ? '' : 'off'}</strong>
-      </button>`;
+      return `<div class="extra ${n.on ? '' : 'off'}">
+        <span class="extra-icon ${id}">${id === 'snack' ? icons.bolt : icons.posture}</span>
+        <span class="extra-text"><strong>${NUDGES[id].name}</strong><span>Every ${n.everyMin} min · ${esc(NUDGES[id].prompt.split(':')[0])}</span></span>
+        <span class="extra-next" data-bind="nudge-${id}">${n.on ? '' : 'Off'}</span>
+        <button class="toggle" role="switch" data-nudge="${id}" aria-checked="${n.on}" aria-label="${NUDGES[id].name}"></button>
+      </div>`;
     })
     .join('');
 
@@ -169,7 +173,7 @@ export function renderToday(app: AppCtx) {
   return `<section class="view today">
     ${
       !running && !settings.introDismissed
-        ? hintBox('intro', `<p>Start when you sit down to work. ergo runs two timers: one to <strong>look away from the screen</strong>, one to <strong>stand and move</strong>.</p><p class="hint-fine">Reminders only fire while ergo is open. Nothing leaves this browser.</p>`)
+        ? hintBox('intro', `<p>Start when you sit down to work. ergo runs two timers: one to <strong>look away from the screen</strong>, one to <strong>stand and move</strong>.</p><p class="notice-fine">Reminders only fire while ergo is open. Nothing leaves this browser.</p>`)
         : ''
     }
     <div class="controls">${controls}</div>
@@ -193,7 +197,10 @@ export function renderToday(app: AppCtx) {
         ? `<div class="lanes section ${tracks.length === 1 ? 'single' : ''}">${lanes}</div>`
         : `<div class="section card empty-lanes"><p>Both timers are off.</p><button class="btn sm" data-go="settings">Choose a rule in Settings</button></div>`
     }
-    <div class="section nudges" role="group" aria-label="Optional nudges (tap to turn on or off)">${nudges}</div>
+    <div class="section card extras">
+      <div class="section-title"><h2>Extra nudges</h2><p>Optional, between breaks</p></div>
+      <div class="extras-list">${nudges}</div>
+    </div>
     ${
       running
         ? (() => {
@@ -212,9 +219,9 @@ export function renderToday(app: AppCtx) {
         : `<div class="section">
       <div class="section-title"><h2>Today</h2><button class="rule-link" data-go="stats">See progress →</button></div>
       <div class="tiles">
-        ${trackOn(settings, 'eye') ? tile('Eye breaks', icons.eye, `${today.eye.done}`, `of ${eyeDue} · ${pct(adherence(today.eye))}`, adherence(today.eye), 'eye') : ''}
-        ${trackOn(settings, 'body') ? tile('Body breaks', icons.walk, `${today.body.done}`, `of ${bodyDue} · ${pct(adherence(today.body))}`, adherence(today.body), 'body') : ''}
-        ${trackOn(settings, 'body') ? tile('Stood up', icons.stand, `${today.stand.done}`, `of ${today.stand.shown} cues`, today.stand.shown ? today.stand.done / today.stand.shown : null, 'body') : ''}
+        ${trackOn(settings, 'eye') ? tile('Eye breaks', icons.eye, `${today.eye.done}`, eyeDue ? `of ${eyeDue} · ${pct(adherence(today.eye))}` : 'none due yet', adherence(today.eye), 'eye') : ''}
+        ${trackOn(settings, 'body') ? tile('Body breaks', icons.walk, `${today.body.done}`, bodyDue ? `of ${bodyDue} · ${pct(adherence(today.body))}` : 'none due yet', adherence(today.body), 'body') : ''}
+        ${trackOn(settings, 'body') ? tile('Stood up', icons.stand, `${today.stand.done}`, today.stand.shown ? `of ${today.stand.shown} cues` : 'no cues yet', today.stand.shown ? today.stand.done / today.stand.shown : null, 'body') : ''}
         ${
           settings.sitBudgetH
             ? tile('Sitting (est.)', icons.chart, duration(today.sittingSec), `of ${settings.sitBudgetH}h budget`, Math.min(1, today.sittingSec / (settings.sitBudgetH * 3600)), today.sittingSec > settings.sitBudgetH * 3600 ? 'bad' : 'eye')
@@ -331,7 +338,7 @@ export function tickToday(root: HTMLElement, app: AppCtx, now: number) {
     const anchor = session.anchors[id];
     if (!l || anchor == null) continue;
     const ms = untilNext(l.phases, anchor, app.ctrl.effectiveNow(now), 'cue');
-    el.textContent = ms === 0 ? 'now' : clock(ms);
+    el.textContent = ms === 0 ? 'now' : `in ${clock(ms)}`;
   }
   const nu = $('[data-bind="next-up"]', root);
   if (nu) {

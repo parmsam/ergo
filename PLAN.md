@@ -60,6 +60,11 @@ Inspired by [pomotimer2](https://github.com/parmsam/pomotimer2) (stack, PWA appr
 - [x] Full-screen toggle (Fullscreen API)
 - [x] Either track can be switched off (rule "Off") to run one timer only
 
+## v0.12.0 ✅
+
+- [x] UI redesign for clarity: plain-language lane headers with a Change chip, nudge switches card, task-based Settings groups, empty states on Progress, bottom toasts
+- [x] Fix settings hints rendering as boxes (class clash with the info box)
+
 ## Next
 
 - [ ] **Work hours schedule:** auto-start and stop on chosen days and times
@@ -98,6 +103,7 @@ Inspired by [pomotimer2](https://github.com/parmsam/pomotimer2) (stack, PWA appr
 - 2026-10-27 (v0.6.0): Tracks are optional. A rule of "off" drops that lane in `lanesFor`; turning a track off mid-break ends the break as skipped, the same as changing its rule. The score already reweights a part with nothing to measure.
 - 2026-10-27 (v0.3.0): Eye movement exercises are offered only as one optional step in eye breaks, labelled Mixed evidence. No dedicated reminder, and no claims about vision correction.
 - 2026-10-27 (v0.2.0): Linux WebKit e2e runs with reduced motion; continuous animations plus slow CI rendering kept elements from settling.
+- 2026-12-12 (v0.12.0): Toasts moved from top to bottom so they never cover the header nav; while a break is on screen they go back to the top, clear of the break actions. Info boxes use `.notice` (`.hint` is the settings field hint, and `.tip` is a coach tone).
 
 ## Reference notes
 

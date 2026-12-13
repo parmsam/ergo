@@ -104,6 +104,9 @@ export function renderStats(app: AppCtx) {
   const recent = log.filter((e) => e.kind === 'break' || e.lane === 'body' || e.lane === 'snack').slice(-25).reverse();
   const totalFar = week.reduce((s, d) => s + d.eye.sec, 0);
   const totalMove = week.reduce((s, d) => s + d.body.sec, 0);
+  const anyBreaks = week.some((d) => d.eye.done + d.eye.skipped + d.eye.missed + d.body.done + d.body.skipped + d.body.missed > 0);
+  const anyTime = week.some((d) => d.activeSec > 0);
+  const empty = (text: string) => `<p class="empty-note">${icons.info}${text}</p>`;
 
   return `<section class="view stats">
     <div class="card score-hero">
@@ -125,6 +128,7 @@ export function renderStats(app: AppCtx) {
 
     <div class="section card">
       <div class="section-title"><h2>Breaks taken, last 7 days</h2></div>
+      ${anyBreaks ? '' : empty('No breaks yet this week. Bars fill in as you take breaks on Today.')}
       <div class="legend"><span><i style="background:var(--eye)"></i>Eyes</span><span><i style="background:var(--body)"></i>Body</span></div>
       <div class="chart">${adherenceChart(week, settings.goalPct)}<div class="tooltip" hidden></div></div>
       <details class="table-view"><summary>Show as table</summary>
@@ -140,6 +144,7 @@ export function renderStats(app: AppCtx) {
 
     <div class="section card">
       <div class="section-title"><h2>Sitting, last 7 days</h2><p>Estimated: time ergo ran, minus standing and body breaks</p></div>
+      ${anyTime ? '' : empty('Nothing tracked yet. Sitting is estimated from the time ergo runs.')}
       <div class="chart">${sittingChart(week, settings.sitBudgetH)}<div class="tooltip" hidden></div></div>
       ${settings.sitBudgetH ? `<p class="muted small">Canada’s 24-hour movement guidelines suggest 8 hours or less of sitting a day, including off-screen time, which ergo can’t see. <a href="${evidenceUrl('sitting-budget')}" target="_blank" rel="noopener">Evidence</a></p>` : ''}
     </div>
